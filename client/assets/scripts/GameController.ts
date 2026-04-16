@@ -188,6 +188,7 @@ export class GameController extends Component {
         this.createGridView(gameContainer);
     }
 
+    // 创建网格背景
     private createGridBackground(parent: Node): void {
         const gridBgNode = new Node('GridBackground');
         gridBgNode.setParent(parent);
