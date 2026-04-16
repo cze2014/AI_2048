@@ -206,6 +206,7 @@ export class GameController extends Component {
         this.createCellBackgrounds(gridBgNode);
     }
 
+    // 创建网格单元格背景
     private createCellBackgrounds(parent: Node): void {
         for (let x = 0; x < GameConfig.GRID_SIZE; x++) {
             for (let y = 0; y < GameConfig.GRID_SIZE; y++) {
