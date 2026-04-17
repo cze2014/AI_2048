@@ -25,6 +25,7 @@ export class GameController extends Component {
     private gameOverPanel: Node = null;
     private winPanel: Node = null;
     private finalScoreLabel: Label = null;
+    private backgroundNode: Node = null;
 
     onLoad(): void {
         this.createUI();
@@ -57,6 +58,8 @@ export class GameController extends Component {
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = this.whiteSpriteFrame;
         sprite.color = new Color(187, 173, 160);
+
+        this.backgroundNode = bgNode;
     }
 
     private createHeader(): void {
@@ -476,18 +479,21 @@ export class GameController extends Component {
         let startPos: Vec3 = null;
         const minSwipeDistance = 50;
 
-        this.node.on(Node.EventType.TOUCH_START, (event: EventTouch) => {
+        this.backgroundNode.on(Node.EventType.TOUCH_START, (event: EventTouch) => {
             const location = event.getUILocation();
             startPos = new Vec3(location.x, location.y, 0);
+            console.log('TOUCH_START:', location.x, location.y);
         });
 
-        this.node.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+        this.backgroundNode.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
             if (!startPos || this.isAnimating) return;
 
             const location = event.getUILocation();
             const endPos = new Vec3(location.x, location.y, 0);
             const deltaX = endPos.x - startPos.x;
             const deltaY = endPos.y - startPos.y;
+
+            console.log('TOUCH_END - startPos:', startPos.x, startPos.y, 'endPos:', endPos.x, endPos.y, 'delta:', deltaX, deltaY);
 
             if (Math.abs(deltaX) < minSwipeDistance && Math.abs(deltaY) < minSwipeDistance) {
                 return;
@@ -497,9 +503,44 @@ export class GameController extends Component {
             if (Math.abs(deltaX) > Math.abs(deltaY)) {
                 direction = deltaX > 0 ? 1 : 3;
             } else {
-                direction = deltaY > 0 ? 2 : 0;
+                direction = deltaY > 0 ? 0 : 2;
             }
 
+            console.log('TOUCH_END - direction:', direction);
+            this.move(direction);
+            startPos = null;
+        });
+
+        this.backgroundNode.on(Node.EventType.MOUSE_DOWN, (event: EventTouch) => {
+            const location = event.getUILocation();
+            startPos = new Vec3(location.x, location.y, 0);
+            console.log('MOUSE_DOWN:', location.x, location.y);
+        });
+
+        this.backgroundNode.on(Node.EventType.MOUSE_UP, (event: EventTouch) => {
+            console.log('MOUSE_UP triggered, startPos:', startPos, 'isAnimating:', this.isAnimating);
+            if (!startPos || this.isAnimating) return;
+
+            const location = event.getUILocation();
+            const endPos = new Vec3(location.x, location.y, 0);
+            const deltaX = endPos.x - startPos.x;
+            const deltaY = endPos.y - startPos.y;
+
+            console.log('MOUSE_UP - startPos:', startPos.x, startPos.y, 'endPos:', endPos.x, endPos.y, 'delta:', deltaX, deltaY);
+
+            if (Math.abs(deltaX) < minSwipeDistance && Math.abs(deltaY) < minSwipeDistance) {
+                console.log('MOUSE_UP - distance too small, ignoring');
+                return;
+            }
+
+            let direction: number;
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                direction = deltaX > 0 ? 1 : 3;
+            } else {
+                direction = deltaY > 0 ? 0 : 2;
+            }
+
+            console.log('MOUSE_UP - direction:', direction);
             this.move(direction);
             startPos = null;
         });
