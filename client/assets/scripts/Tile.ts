@@ -6,6 +6,8 @@ export class Tile {
     private _mergedFrom: Tile[] | null = null;
     private _isNew: boolean = false;
     private _isMerged: boolean = false;
+    private _previousX: number = 0;
+    private _previousY: number = 0;
 
     constructor(value: number, id?: string) {
         this._value = value;
@@ -64,13 +66,26 @@ export class Tile {
         this._isMerged = value;
     }
 
+    get previousX(): number {
+        return this._previousX;
+    }
+
+    get previousY(): number {
+        return this._previousY;
+    }
+
     private generateId(): string {
         return `tile_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     }
 
     savePreviousPosition(): void {
+        this._previousX = this._x;
+        this._previousY = this._y;
     }
 
     updatePosition(x: number, y: number): void {
+        this.savePreviousPosition();
+        this._x = x;
+        this._y = y;
     }
 }

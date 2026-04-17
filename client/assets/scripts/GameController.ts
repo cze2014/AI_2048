@@ -27,12 +27,7 @@ export class GameController extends Component {
     private finalScoreLabel: Label = null;
 
     onLoad(): void {
-        console.log('Canvas node components:', this.node.parent?.components?.map(c => c.constructor.name));
         this.createUI();
-        // 检查背景节点
-        const bg = this.node.getChildByName('Background');
-        const sp = bg?.getComponent(Sprite);
-        console.log('bg active:', bg?.active, 'sprite enabled:', sp?.enabled, 'spriteFrame:', sp?.spriteFrame, 'color:', sp?.color, 'type:', sp?.type);
         this.gameManager = new GameManager();
         this.setupInput();
         this.loadBestScore();
@@ -59,6 +54,7 @@ export class GameController extends Component {
         
         const sprite = bgNode.addComponent(Sprite);
         sprite.type = Sprite.Type.SIMPLE;
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = this.whiteSpriteFrame;
         sprite.color = new Color(187, 173, 160);
     }
@@ -74,6 +70,7 @@ export class GameController extends Component {
 
         this.createTitle(headerNode);
         this.createScoreContainer(headerNode);
+        this.createRestartButtonHeader(headerNode);
     }
 
     private createTitle(parent: Node): void {
@@ -105,6 +102,49 @@ export class GameController extends Component {
         this.createBestScoreLabel(scoreContainer, 100);
     }
 
+    private createRestartButtonHeader(parent: Node): void {
+        const buttonNode = new Node('RestartButtonHeader');
+        buttonNode.setParent(parent);
+        buttonNode.setPosition(300, -60, 0);
+        
+        const transform = buttonNode.addComponent(UITransform);
+        transform.setContentSize(120, 50);
+        transform.setAnchorPoint(0.5, 0.5);
+
+        const bgNode = new Node('ButtonBg');
+        bgNode.setParent(buttonNode);
+        bgNode.setPosition(0, 0, -1);
+        
+        const bgTransform = bgNode.addComponent(UITransform);
+        bgTransform.setContentSize(120, 50);
+        bgTransform.setAnchorPoint(0.5, 0.5);
+
+        const bgSprite = bgNode.addComponent(Sprite);
+        bgSprite.type = Sprite.Type.SIMPLE;
+        bgSprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        bgSprite.spriteFrame = this.whiteSpriteFrame;
+        bgSprite.color = new Color(143, 122, 102);
+
+        const labelNode = new Node('ButtonLabel');
+        labelNode.setParent(buttonNode);
+        labelNode.setPosition(0, 0, 0);
+
+        const labelTransform = labelNode.addComponent(UITransform);
+        labelTransform.setContentSize(100, 30);
+        labelTransform.setAnchorPoint(0.5, 0.5);
+
+        const label = labelNode.addComponent(Label);
+        label.string = '重新开始';
+        label.fontSize = 20;
+        label.color = new Color(255,255, 255);
+        label.lineHeight = 24;
+
+        const button = buttonNode.addComponent(Button);
+        button.transition = Button.Transition.SCALE;
+        button.zoomScale = 0.9;
+        button.node.on('click', this.onRestartClick, this);
+    }
+
     private createScoreLabel(parent: Node, offsetX: number): void {
         const scoreNode = new Node('ScoreLabel');
         scoreNode.setParent(parent);
@@ -115,8 +155,9 @@ export class GameController extends Component {
         transform.setAnchorPoint(0.5, 0.5);
 
         const label = scoreNode.addComponent(Label);
-        label.string = '0';
-        label.fontSize = 24;
+        const prefix = offsetX === -100 ? I18nConfig.SCORE : I18nConfig.BEST_SCORE;
+        label.string = `${prefix}：0`;
+        label.fontSize = 20;
         label.color = new Color(255, 255, 255);
         label.lineHeight = 30;
         
@@ -130,6 +171,7 @@ export class GameController extends Component {
 
         const bgSprite = bgNode.addComponent(Sprite);
         bgSprite.type = Sprite.Type.SIMPLE;
+        bgSprite.sizeMode = Sprite.SizeMode.CUSTOM;
         bgSprite.spriteFrame = this.whiteSpriteFrame;
         bgSprite.color = new Color(187, 173, 160);
 
@@ -165,6 +207,7 @@ export class GameController extends Component {
 
         const bgSprite = bgNode.addComponent(Sprite);
         bgSprite.type = Sprite.Type.SIMPLE;
+        bgSprite.sizeMode = Sprite.SizeMode.CUSTOM;
         bgSprite.spriteFrame = this.whiteSpriteFrame;
         bgSprite.color = new Color(187, 173, 160);
 
@@ -192,7 +235,8 @@ export class GameController extends Component {
     private createGridBackground(parent: Node): void {
         const gridBgNode = new Node('GridBackground');
         gridBgNode.setParent(parent);
-        gridBgNode.setPosition(0, 0, -1);
+        gridBgNode.setPosition(0, 0, 0);
+        gridBgNode.active = true;
         
         const gridSize = GameConfig.GRID_SIZE * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) + GameConfig.CELL_SPACING;
         const transform = gridBgNode.addComponent(UITransform);
@@ -201,8 +245,10 @@ export class GameController extends Component {
 
         const sprite = gridBgNode.addComponent(Sprite);
         sprite.type = Sprite.Type.SIMPLE;
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = this.whiteSpriteFrame;
         sprite.color = new Color(143, 122, 102);
+        sprite.enabled = true;
 
         this.createCellBackgrounds(gridBgNode);
     }
@@ -213,6 +259,7 @@ export class GameController extends Component {
             for (let y = 0; y < GameConfig.GRID_SIZE; y++) {
                 const cellNode = new Node('Cell');
                 cellNode.setParent(parent);
+                cellNode.active = true;
                 
                 const posX = x * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) - (GameConfig.GRID_SIZE - 1) * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) / 2;
                 const posY = -y * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) + (GameConfig.GRID_SIZE - 1) * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) / 2;
@@ -224,8 +271,10 @@ export class GameController extends Component {
 
                 const sprite = cellNode.addComponent(Sprite);
                 sprite.type = Sprite.Type.SIMPLE;
+                sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.spriteFrame = this.whiteSpriteFrame;
                 sprite.color = new Color(205, 193, 180);
+                sprite.enabled = true;
             }
         }
     }
@@ -253,6 +302,7 @@ export class GameController extends Component {
         this.gameOverPanel = new Node('GameOverPanel');
         this.gameOverPanel.setParent(this.node);
         this.gameOverPanel.active = false;
+        this.gameOverPanel.setPosition(0, 0, 100);
         
         const transform = this.gameOverPanel.addComponent(UITransform);
         transform.setContentSize(1280, 720);
@@ -268,6 +318,7 @@ export class GameController extends Component {
         this.winPanel = new Node('WinPanel');
         this.winPanel.setParent(this.node);
         this.winPanel.active = false;
+        this.winPanel.setPosition(0, 0, 100);
         
         const transform = this.winPanel.addComponent(UITransform);
         transform.setContentSize(1280, 720);
@@ -275,7 +326,7 @@ export class GameController extends Component {
 
         this.createPanelBackground(this.winPanel);
         this.createPanelLabel(this.winPanel, I18nConfig.WIN, 0, 50);
-        this.createPanelScoreLabel(this.winPanel, 0, -20);
+        this.finalScoreLabel = this.createPanelScoreLabel(this.winPanel, 0, -20);
         this.createContinueButton(this.winPanel, -80, -100);
         this.createRestartButton(this.winPanel, 80, -100);
     }
@@ -283,7 +334,7 @@ export class GameController extends Component {
     private createPanelBackground(parent: Node): void {
         const bgNode = new Node('PanelBackground');
         bgNode.setParent(parent);
-        bgNode.setPosition(0, 0, -1);
+        bgNode.setPosition(0, 0, 0);
         
         const transform = bgNode.addComponent(UITransform);
         transform.setContentSize(1280, 720);
@@ -291,14 +342,15 @@ export class GameController extends Component {
 
         const sprite = bgNode.addComponent(Sprite);
         sprite.type = Sprite.Type.SIMPLE;
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = this.whiteSpriteFrame;
-        sprite.color = new Color(238, 228, 218, 200);
+        sprite.color = new Color(50, 50, 50, 200);
     }
 
     private createPanelLabel(parent: Node, text: string, x: number, y: number): void {
         const labelNode = new Node('PanelLabel');
         labelNode.setParent(parent);
-        labelNode.setPosition(x, y, 0);
+        labelNode.setPosition(x, y, 10);
         
         const transform = labelNode.addComponent(UITransform);
         transform.setContentSize(400, 60);
@@ -307,23 +359,23 @@ export class GameController extends Component {
         const label = labelNode.addComponent(Label);
         label.string = text;
         label.fontSize = 48;
-        label.color = new Color(119, 110, 101);
+        label.color = new Color(255, 255, 255);
         label.lineHeight = 60;
     }
 
     private createPanelScoreLabel(parent: Node, x: number, y: number): Label {
         const labelNode = new Node('PanelScoreLabel');
         labelNode.setParent(parent);
-        labelNode.setPosition(x, y, 0);
+        labelNode.setPosition(x, y, 10);
         
         const transform = labelNode.addComponent(UITransform);
         transform.setContentSize(300, 40);
         transform.setAnchorPoint(0.5, 0.5);
 
         const label = labelNode.addComponent(Label);
-        label.string = I18nConfig.SCORE_PREFIX + '0';
+        label.string = I18nConfig.FINAL_SCORE_PREFIX + '0';
         label.fontSize = 32;
-        label.color = new Color(119, 110, 101);
+        label.color = new Color(255, 255, 255);
         label.lineHeight = 40;
 
         return label;
@@ -335,37 +387,40 @@ export class GameController extends Component {
         buttonNode.setPosition(x, y, 0);
         
         const transform = buttonNode.addComponent(UITransform);
-        transform.setContentSize(160, 60);
+        transform.setContentSize(140, 50);
         transform.setAnchorPoint(0.5, 0.5);
 
         const bgNode = new Node('ButtonBg');
         bgNode.setParent(buttonNode);
-        bgNode.setPosition(0, 0, -1);
+        bgNode.setPosition(0, 0, 0);
         
         const bgTransform = bgNode.addComponent(UITransform);
-        bgTransform.setContentSize(160, 60);
+        bgTransform.setContentSize(140, 50);
         bgTransform.setAnchorPoint(0.5, 0.5);
 
         const bgSprite = bgNode.addComponent(Sprite);
         bgSprite.type = Sprite.Type.SIMPLE;
+        bgSprite.sizeMode = Sprite.SizeMode.CUSTOM;
         bgSprite.spriteFrame = this.whiteSpriteFrame;
         bgSprite.color = new Color(143, 122, 102);
 
         const labelNode = new Node('ButtonLabel');
         labelNode.setParent(buttonNode);
-        labelNode.setPosition(0, 0, 0);
+        labelNode.setPosition(0, 0, 1);
 
         const labelTransform = labelNode.addComponent(UITransform);
-        labelTransform.setContentSize(140, 40);
+        labelTransform.setContentSize(120, 30);
         labelTransform.setAnchorPoint(0.5, 0.5);
 
         const label = labelNode.addComponent(Label);
         label.string = I18nConfig.RESTART;
         label.fontSize = 24;
-        label.color = new Color(255, 255, 255);
+        label.color = new Color(255,255, 255);
         label.lineHeight = 30;
 
         const button = buttonNode.addComponent(Button);
+        button.transition = Button.Transition.SCALE;
+        button.zoomScale = 0.9;
         button.node.on('click', this.onRestartClick, this);
     }
 
@@ -375,28 +430,29 @@ export class GameController extends Component {
         buttonNode.setPosition(x, y, 0);
         
         const transform = buttonNode.addComponent(UITransform);
-        transform.setContentSize(160, 60);
+        transform.setContentSize(140, 50);
         transform.setAnchorPoint(0.5, 0.5);
 
         const bgNode = new Node('ButtonBg');
         bgNode.setParent(buttonNode);
-        bgNode.setPosition(0, 0, -1);
+        bgNode.setPosition(0, 0, 0);
         
         const bgTransform = bgNode.addComponent(UITransform);
-        bgTransform.setContentSize(160, 60);
+        bgTransform.setContentSize(140, 50);
         bgTransform.setAnchorPoint(0.5, 0.5);
 
         const bgSprite = bgNode.addComponent(Sprite);
         bgSprite.type = Sprite.Type.SIMPLE;
+        bgSprite.sizeMode = Sprite.SizeMode.CUSTOM;
         bgSprite.spriteFrame = this.whiteSpriteFrame;
         bgSprite.color = new Color(143, 122, 102);
 
         const labelNode = new Node('ButtonLabel');
         labelNode.setParent(buttonNode);
-        labelNode.setPosition(0, 0, 0);
+        labelNode.setPosition(0, 0, 1);
 
         const labelTransform = labelNode.addComponent(UITransform);
-        labelTransform.setContentSize(140, 40);
+        labelTransform.setContentSize(120, 30);
         labelTransform.setAnchorPoint(0.5, 0.5);
 
         const label = labelNode.addComponent(Label);
@@ -406,6 +462,8 @@ export class GameController extends Component {
         label.lineHeight = 30;
 
         const button = buttonNode.addComponent(Button);
+        button.transition = Button.Transition.SCALE;
+        button.zoomScale = 0.9;
         button.node.on('click', this.onContinueClick, this);
     }
 
@@ -505,32 +563,36 @@ export class GameController extends Component {
     private renderGrid(): void {
         const grid = this.gameManager.getGrid();
         const tilesToRemove: Tile[] = [];
+        const currentTileIds: Set<string> = new Set();
 
         grid.eachCell((x, y, tile) => {
             if (tile) {
+                currentTileIds.add(tile.id);
                 const tileView = this.gridView.getTileView(tile.id);
                 if (!tileView) {
                     this.gridView.createTileView(tile);
                 } else if (tile.mergedFrom) {
                     this.gridView.mergeTileViews(tile, tile.mergedFrom);
-                } else if (tile.x !== x || tile.y !== y) {
-                    this.gridView.moveTileView(tile, x, y);
+                } else if (tile.previousX !== tile.x || tile.previousY !== tile.y) {
+                    this.gridView.moveTileView(tile, tile.previousX, tile.previousY);
                 } else {
                     this.gridView.updateTileView(tile);
                 }
             }
         });
+
+        this.gridView.cleanupTileViews(currentTileIds);
     }
 
     private updateScoreDisplay(): void {
         const score = this.gameManager.getScore();
-        this.scoreLabel.string = score.toString();
+        this.scoreLabel.string = `${I18nConfig.SCORE}：${score}`;
 
         if (score > this.bestScore) {
             this.bestScore = score;
             this.saveBestScore();
         }
-        this.bestScoreLabel.string = this.bestScore.toString();
+        this.bestScoreLabel.string = `${I18nConfig.BEST_SCORE}：${this.bestScore}`;
     }
 
     private loadBestScore(): void {

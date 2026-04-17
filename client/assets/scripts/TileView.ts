@@ -44,10 +44,10 @@ export class TileView extends Component {
         }
         this.setBackgroundColor(this.tile.value);
 
-        if (this.tile.isNew) {
-            this.playNewAnimation();
-        } else if (this.tile.isMerged) {
+        if (this.tile.isMerged) {
             this.playMergeAnimation();
+        } else if (this.tile.isNew) {
+            this.playNewAnimation();
         }
     }
 
@@ -90,8 +90,8 @@ export class TileView extends Component {
     }
 
     moveToPosition(x: number, y: number): void {
-        const targetX = x * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING);
-        const targetY = -y * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING);
+        const targetX = x * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) - (GameConfig.GRID_SIZE - 1) * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) / 2;
+        const targetY = -y * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) + (GameConfig.GRID_SIZE - 1) * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) / 2;
 
         tween(this.node)
             .to(GameConfig.ANIMATION_DURATION, { position: new Vec3(targetX, targetY, 0) })
@@ -99,8 +99,16 @@ export class TileView extends Component {
     }
 
     setPosition(x: number, y: number): void {
-        const posX = x * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING);
-        const posY = -y * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING);
+        const posX = x * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) - (GameConfig.GRID_SIZE - 1) * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) / 2;
+        const posY = -y * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) + (GameConfig.GRID_SIZE - 1) * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) / 2;
         this.node.setPosition(posX, posY, 0);
+    }
+
+    getCurrentPosition(): { x: number; y: number } {
+        const pos = this.node.position;
+        const offsetX = (GameConfig.GRID_SIZE - 1) * (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING) / 2;
+        const gridX = Math.round((pos.x + offsetX) / (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING));
+        const gridY = Math.round((-pos.y + offsetX) / (GameConfig.CELL_SIZE + GameConfig.CELL_SPACING));
+        return { x: gridX, y: gridY };
     }
 }

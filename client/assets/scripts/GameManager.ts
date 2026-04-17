@@ -66,6 +66,9 @@ export class GameManager {
                     const next = this.grid.cellContent(positions.next);
 
                     if (next && next.value === tile.value && !next.mergedFrom) {
+                        tile.savePreviousPosition();
+                        next.savePreviousPosition();
+                        
                         const merged = new Tile(tile.value * 2);
                         merged.x = positions.next.x;
                         merged.y = positions.next.y;
@@ -180,6 +183,7 @@ export class GameManager {
     }
 
     private moveTile(tile: Tile, cell: { x: number; y: number }): void {
+        tile.savePreviousPosition();
         this.grid.cells[tile.x][tile.y] = null;
         this.grid.cells[cell.x][cell.y] = tile;
         tile.x = cell.x;

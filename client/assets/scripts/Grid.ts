@@ -66,7 +66,7 @@ export class Grid {
         this.cells[tile.x][tile.y] = null;
     }
 
-    private withinBounds(position: { x: number; y: number }): boolean {
+    public withinBounds(position: { x: number; y: number }): boolean {
         return position.x >= 0 && position.x < this.size &&
                position.y >= 0 && position.y < this.size;
     }

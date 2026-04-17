@@ -68,8 +68,10 @@ export class GridView extends Component {
 
         const bgSprite = background.addComponent(Sprite);
         bgSprite.type = Sprite.Type.SIMPLE;
+        bgSprite.sizeMode = Sprite.SizeMode.CUSTOM;
         bgSprite.spriteFrame = this.whiteSpriteFrame;
         bgSprite.color = new Color(238, 228, 218);
+        bgSprite.enabled = true;
 
         const labelNode = new Node('Label');
         labelNode.setParent(tileNode);
@@ -108,7 +110,10 @@ export class GridView extends Component {
         const tileView = this.tileViews.get(tile.id);
         if (tileView) {
             tileView.setTile(tile);
-            tileView.moveToPosition(tile.x, tile.y);
+            
+            if (tile.previousX !== tile.x || tile.previousY !== tile.y) {
+                tileView.moveToPosition(tile.x, tile.y);
+            }
         }
     }
 
@@ -122,13 +127,22 @@ export class GridView extends Component {
 
     mergeTileViews(tile: Tile, mergedTiles: Tile[]): void {
         mergedTiles.forEach(mergedTile => {
-            this.removeTileView(mergedTile);
+            const mergedTileView = this.tileViews.get(mergedTile.id);
+            if (mergedTileView) {
+                mergedTileView.moveToPosition(tile.x, tile.y);
+                
+                setTimeout(() => {
+                    this.removeTileView(mergedTile);
+                }, GameConfig.ANIMATION_DURATION * 1000);
+            }
         });
 
         const tileView = this.tileViews.get(tile.id);
         if (tileView) {
             tileView.setTile(tile);
             tileView.updateDisplay();
+        } else {
+            this.createTileView(tile);
         }
     }
 
@@ -141,5 +155,23 @@ export class GridView extends Component {
 
     getTileView(tileId: string): TileView | undefined {
         return this.tileViews.get(tileId);
+    }
+
+    cleanupTileViews(currentTileIds: Set<string>): void {
+        const tileIdsToRemove: string[] = [];
+        
+        this.tileViews.forEach((tileView, tileId) => {
+            if (!currentTileIds.has(tileId)) {
+                tileIdsToRemove.push(tileId);
+            }
+        });
+
+        tileIdsToRemove.forEach(tileId => {
+            const tileView = this.tileViews.get(tileId);
+            if (tileView) {
+                tileView.node.destroy();
+                this.tileViews.delete(tileId);
+            }
+        });
     }
 }
